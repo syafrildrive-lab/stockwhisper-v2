@@ -87,5 +87,5 @@ export default function Chart({ bars, overlays, tool, onDraw }: {
       }
     });
   },[drawings,bars]);
-\n  return <div ref={host} className="chart-host" />;
+  return <div ref={host} className="chart-host" />;
 }
