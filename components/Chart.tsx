@@ -6,8 +6,8 @@ export type Bar = { time: number; open: number; high: number; low: number; close
 export type Overlay = { id: string; title: string; color: string; data: {time: Time; value: number}[] };
 export type Drawing = { id: string; type: "hline" | "trend"; points: {time:number; price:number}[] };
 
-export default function Chart({ bars, overlays, tool, onDraw }: {
-  bars: Bar[]; overlays: Overlay[]; tool: string; onDraw: (time: number, price: number) => void;
+export default function Chart({ bars, overlays, drawings, tool, onDraw }: {
+  bars: Bar[]; overlays: Overlay[]; drawings: Drawing[]; tool: string; onDraw: (time: number, price: number) => void;
 }) {
   const host = useRef<HTMLDivElement>(null);
   const chartRef = useRef<IChartApi|null>(null);
