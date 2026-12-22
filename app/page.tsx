@@ -99,7 +99,7 @@ export default function Page() {
     api.candle.setData(candles.map((c) => ({ ...c, time: t(c.time) })));
     api.candle.priceScale().applyOptions({ autoScale: true });
     api.chart.applyOptions({ timeScale: { timeVisible: tf === "1H" } });
-    if (candles.length) api.chart.timeScale().setVisibleLogicalRange({ from: candles.length - 90, to: candles.length + 3 });
+    if (candles.length) requestAnimationFrame(() => { api.chart.timeScale().setVisibleLogicalRange({ from: Math.max(0, candles.length - 70), to: candles.length + 3 }); api.chart.timeScale().scrollToRealTime(); });
   }, [api, candles]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
@@ -140,7 +140,7 @@ export default function Page() {
     }
     const markers = createSeriesMarkers(candle, signals.sort((a, b) => a.i - b.i).map((s) => ({
       time: t(candles[s.i].time), text: s.text, color: s.up ? UP : DOWN,
-      position: s.up ? ("belowBar" as const) : ("aboveBar" as const), shape: s.up ? ("arrowUp" as const) : ("arrowDown" as const), size: 0.65,
+      position: s.up ? ("belowBar" as const) : ("aboveBar" as const), shape: s.up ? ("arrowUp" as const) : ("arrowDown" as const), size: 0.5,
     })));
     chart.panes().forEach((p, i) => p.setStretchFactor(i ? 1.2 : 6));
     return () => { try { markers.detach(); made.forEach((s) => chart.removeSeries(s)); } catch {} };
@@ -175,7 +175,7 @@ export default function Page() {
         <button className={mode === "h" ? "on" : ""} onClick={() => toggle("h")} aria-label="Garis horizontal">―</button>
         <button className={mode === "t" ? "on" : ""} onClick={() => toggle("t")} aria-label="Trendline">╱</button>
         <button onClick={() => setDraws((a) => ({ ...a, [key]: (a[key] ?? []).slice(0, -1) }))} aria-label="Hapus gambar terakhir">↶</button>
-        <button onClick={() => api?.chart.timeScale().scrollToRealTime()}>Terbaru</button>
+        <button onClick={() => api?.chart.timeScale().scrollToRealTime()} aria-label="Ke candle terbaru">⏭</button>
       </nav>
       <div className="stage">
         <div ref={box} className="chart" />
