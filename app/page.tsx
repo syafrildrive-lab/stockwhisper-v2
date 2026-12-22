@@ -40,7 +40,7 @@ export default function Page() {
   const [tf, setTf] = useState("1D");
   const [candles, setCandles] = useState<Candle[]>([]);
   const [status, setStatus] = useState("");
-  const [inds, setInds] = useStored<Ind[]>("sw-inds-v2", DEFAULT);
+  const [inds, setInds] = useStored<Ind[]>("sw-inds", DEFAULT);
   const [draws, setDraws] = useStored<Record<string, Draw[]>>("sw-draws", {});
   const [mode, setMode] = useState<"" | "h" | "t">("");
   const [first, setFirst] = useState<Pt | null>(null);
@@ -140,7 +140,7 @@ export default function Page() {
     }
     const markers = createSeriesMarkers(candle, signals.sort((a, b) => a.i - b.i).map((s) => ({
       time: t(candles[s.i].time), text: s.text, color: s.up ? UP : DOWN,
-      position: s.up ? ("belowBar" as const) : ("aboveBar" as const), shape: s.up ? ("arrowUp" as const) : ("arrowDown" as const),
+      position: s.up ? ("belowBar" as const) : ("aboveBar" as const), shape: s.up ? ("arrowUp" as const) : ("arrowDown" as const), size: 0.65,
     })));
     chart.panes().forEach((p, i) => p.setStretchFactor(i ? 1.2 : 6));
     return () => { try { markers.detach(); made.forEach((s) => chart.removeSeries(s)); } catch {} };
@@ -175,6 +175,7 @@ export default function Page() {
         <button className={mode === "h" ? "on" : ""} onClick={() => toggle("h")} aria-label="Garis horizontal">―</button>
         <button className={mode === "t" ? "on" : ""} onClick={() => toggle("t")} aria-label="Trendline">╱</button>
         <button onClick={() => setDraws((a) => ({ ...a, [key]: (a[key] ?? []).slice(0, -1) }))} aria-label="Hapus gambar terakhir">↶</button>
+        <button onClick={() => api?.chart.timeScale().scrollToRealTime()}>Terbaru</button>
       </nav>
       <div className="stage">
         <div ref={box} className="chart" />
@@ -201,7 +202,7 @@ export default function Page() {
           <div className="sheet">
             <div className="sheet-head"><b>{NAMES[edit.kind]}</b><button onClick={() => setEditId("")} aria-label="Tutup"><Ico d={X} /></button></div>
             {edit.periods.map((p, i) => {
-              const label = edit.kind === "macd" ? ["Fast", "Slow", "Signal"][i] : edit.kind === "suite" ? `EMA ${p}` : edit.kind === "vol" ? "MA Volume" : "Periode";
+              const label = edit.kind === "macd" ? ["Fast", "Slow", "Signal"][i] : edit.kind === "suite" ? `EMA ${i + 1}` : edit.kind === "vol" ? "MA Volume" : "Periode";
               const ci = edit.kind === "macd" ? (i === 2 ? 1 : i === 0 ? 0 : -1) : i;
               return (
                 <div className="row" key={edit.id + i}>
