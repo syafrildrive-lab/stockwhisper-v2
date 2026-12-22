@@ -1,13 +1,9 @@
 {
-  "name": "stockwhisper-v2",
-  "version": "2.0.0",
+  "name": "stockwhisper",
+  "version": "1.0.0",
   "private": true,
-  "scripts": {"dev": "next dev", "build": "next build", "start": "next start", "lint": "next lint"},
-  "dependencies": {
-    "lightweight-charts": "^5.0.8",
-    "next": "^15.3.0",
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0"
-  },
-  "devDependencies": {"@types/node": "^22.0.0", "@types/react": "^19.0.0", "typescript": "^5.8.0"}
+  "scripts": { "dev": "next dev", "build": "next build", "start": "next start", "typecheck": "tsc --noEmit" },
+  "dependencies": { "next": "^15.5.9", "react": "^19.2.1", "react-dom": "^19.2.1", "lightweight-charts": "^5.0.8" },
+  "devDependencies": { "typescript": "^5.7.0", "@types/node": "^22.0.0", "@types/react": "^19.0.0", "@types/react-dom": "^19.0.0" },
+  "engines": { "node": ">=20" }
 }
