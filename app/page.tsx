@@ -139,8 +139,8 @@ export default function Page() {
       }
     }
     const markers = createSeriesMarkers(candle, signals.sort((a, b) => a.i - b.i).map((s) => ({
-      time: t(candles[s.i].time), text: s.text, color: s.up ? UP : DOWN,
-      position: s.up ? ("belowBar" as const) : ("aboveBar" as const), shape: s.up ? ("arrowUp" as const) : ("arrowDown" as const), size: 0.5,
+      time: t(candles[s.i].time), text: `${s.text} ${s.up ? "↑" : "↓"}`, color: s.up ? UP : DOWN,
+      position: s.up ? ("belowBar" as const) : ("aboveBar" as const), shape: "circle" as const, size: 0.7,
     })));
     chart.panes().forEach((p, i) => p.setStretchFactor(i ? 1.2 : 6));
     return () => { try { markers.detach(); made.forEach((s) => chart.removeSeries(s)); } catch {} };
