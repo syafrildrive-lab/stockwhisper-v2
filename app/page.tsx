@@ -10,6 +10,14 @@ const DEFAULT: Ind[] = [make("suite", "1"), make("vol", "2"), make("rsi", "3", f
 const UP = "#22ab94", DOWN = "#f23645";
 const t = (n: number) => n as UTCTimestamp;
 
+const Ico = ({ d }: { d: string }) => (
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>
+);
+const EYE = "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z";
+const EYE_OFF = "M3 3l18 18 M10.6 5.1A9.8 9.8 0 0 1 12 5c6.5 0 10 7 10 7a17.6 17.6 0 0 1-3.2 3.9M6.6 6.9A16.9 16.9 0 0 0 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6";
+const GEAR = "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.9 2.9l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.2a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.9-2.9l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.2a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.9-2.9l.1.1a1.7 1.7 0 0 0 1.9.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.2a1.7 1.7 0 0 0 1 1.5h0a1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.9 2.9l-.1.1a1.7 1.7 0 0 0-.3 1.9v0a1.7 1.7 0 0 0 1.5 1h.2a2 2 0 1 1 0 4h-.2a1.7 1.7 0 0 0-1.5 1Z";
+const X = "M18 6 6 18M6 6l12 12";
+
 function useStored<T>(key: string, init: T) {
   const [value, setValue] = useState(init);
   const [ready, setReady] = useState(false);
@@ -43,6 +51,10 @@ export default function Page() {
   const patch = (id: string, p: Partial<Ind>) => setInds((l) => l.map((x) => (x.id === id ? { ...x, ...p } : x)));
   const addDraw = (d: Draw) => { setDraws((all) => ({ ...all, [key]: [...(all[key] ?? []), d] })); setMode(""); setFirst(null); };
   const toggle = (m: "h" | "t") => { setMode(mode === m ? "" : m); setFirst(null); };
+  useEffect(() => { setMode(""); setFirst(null); }, [symbol, tf]);
+  useEffect(() => {
+    setInds((l) => { const seen = new Set<string>(); const fixed = l.map((x) => x.kind === "suite" && x.colors.join() === "#4cc9f0,#f5b301,#b388ff,#ff6b6b" ? { ...x, colors: ["#ffffff", "#22ab94", "#f5b301", "#f23645"] } : x); const out = fixed.filter((x) => x.kind === "ema" || (seen.has(x.kind) ? false : (seen.add(x.kind), true))); return JSON.stringify(out) === JSON.stringify(l) ? l : out; });
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   click.current = (p) => {
     if (!api || !mode || !p.point || (p.paneIndex ?? 0) !== 0) return;
@@ -72,7 +84,7 @@ export default function Page() {
   useEffect(() => {
     const ctl = new AbortController();
     setCandles([]); setStatus("Memuat…"); setFirst(null);
-    fetch(`/api/candles?symbol=${encodeURIComponent(symbol)}&tf=${tf}`, { signal: ctl.signal })
+    fetch(`/api/candles?symbol=${encodeURIComponent(symbol)}&tf=${tf}`, { signal: ctl.signal, cache: "no-store" })
       .then(async (r) => {
         const j = await r.json();
         if (!r.ok) throw new Error(j.error);
@@ -156,7 +168,7 @@ export default function Page() {
           onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }}
           onBlur={() => input.trim() && setSymbol(input.trim())} enterKeyHint="search" />
         {["1H", "1D", "1W", "1M"].map((v) => <button key={v} className={v === tf ? "on" : ""} onClick={() => setTf(v)}>{v}</button>)}
-        <select aria-label="Tambah indikator" value="" onChange={(e) => setInds((l) => [...l, make(e.target.value as Kind, String(Date.now()))])}>
+        <select aria-label="Tambah indikator" value="" onChange={(e) => { const k = e.target.value as Kind; setInds((l) => (k !== "ema" && l.some((x) => x.kind === k) ? l : [...l, make(k, String(Date.now()))])); }}>
           <option value="" disabled>+ Ind</option>
           {Object.entries(NAMES).map(([k, n]) => <option key={k} value={k}>{n}</option>)}
         </select>
@@ -179,29 +191,42 @@ export default function Page() {
           {legend && inds.map((x) => (
             <div key={x.id}>
               <span className={x.visible ? "" : "off"} style={{ color: x.colors[0] }}>{NAMES[x.kind]} {x.periods.join("/")}</span>
-              <button onClick={() => patch(x.id, { visible: !x.visible })} aria-label="Tampil atau sembunyi">{x.visible ? "👁" : "🚫"}</button>
-              <button onClick={() => setEditId(x.id)} aria-label="Setting">⚙</button>
-              <button onClick={() => setInds((l) => l.filter((i) => i.id !== x.id))} aria-label="Hapus">✕</button>
+              <button onClick={() => patch(x.id, { visible: !x.visible })} aria-label="Tampil atau sembunyi"><Ico d={x.visible ? EYE : EYE_OFF} /></button>
+              <button onClick={() => setEditId(x.id)} aria-label="Setting"><Ico d={GEAR} /></button>
+              <button onClick={() => setInds((l) => l.filter((i) => i.id !== x.id))} aria-label="Hapus"><Ico d={X} /></button>
             </div>
           ))}
         </div>
         {edit && (
           <div className="sheet">
-            <b>{NAMES[edit.kind]}</b>
-            {edit.periods.map((p, i) => (
-              <label key={edit.id + i}>Periode<input type="number" min={1} defaultValue={p}
-                onChange={(e) => { const n = Math.floor(Number(e.target.value)); if (n > 0) patch(edit.id, { periods: edit.periods.map((v, j) => (j === i ? n : v)) }); }} /></label>
-            ))}
-            {edit.colors.map((c, i) => (
-              <label key={i}>Warna<input type="color" value={c} onChange={(e) => patch(edit.id, { colors: edit.colors.map((v, j) => (j === i ? e.target.value : v)) })} /></label>
-            ))}
-            <label>Tebal<select value={edit.width} onChange={(e) => patch(edit.id, { width: Number(e.target.value) as Ind["width"] })}>
-              {[1, 2, 3, 4].map((n) => <option key={n}>{n}</option>)}</select></label>
-            <label>Garis<select value={edit.style} onChange={(e) => patch(edit.id, { style: Number(e.target.value) as Ind["style"] })}>
-              <option value={0}>Solid</option><option value={1}>Titik</option><option value={2}>Putus</option></select></label>
-            {edit.kind === "suite" && <label>Filter volume ×MA20 (0=mati)<input type="number" min={0} step={0.1} value={edit.volMult}
-              onChange={(e) => patch(edit.id, { volMult: Math.max(0, Number(e.target.value)) })} /></label>}
-            <button className="on" onClick={() => setEditId("")}>Selesai</button>
+            <div className="sheet-head"><b>{NAMES[edit.kind]}</b><button onClick={() => setEditId("")} aria-label="Tutup"><Ico d={X} /></button></div>
+            {edit.periods.map((p, i) => {
+              const label = edit.kind === "macd" ? ["Fast", "Slow", "Signal"][i] : edit.kind === "suite" ? `EMA ${i + 1}` : edit.kind === "vol" ? "MA Volume" : "Periode";
+              const ci = edit.kind === "macd" ? (i === 2 ? 1 : i === 0 ? 0 : -1) : i;
+              return (
+                <div className="row" key={edit.id + i}>
+                  <span>{label}</span>
+                  <input type="number" min={1} defaultValue={p} key={p}
+                    onChange={(e) => { const n = Math.floor(Number(e.target.value)); if (n > 0) patch(edit.id, { periods: edit.periods.map((v, j) => (j === i ? n : v)) }); }} />
+                  {ci >= 0 && edit.colors[ci] ? (
+                    <input type="color" value={edit.colors[ci]} aria-label={`Warna ${label}`}
+                      onChange={(e) => patch(edit.id, { colors: edit.colors.map((v, j) => (j === ci ? e.target.value : v)) })} />
+                  ) : <span />}
+                </div>
+              );
+            })}
+            <div className="row"><span>Tebal</span>
+              <select value={edit.width} onChange={(e) => patch(edit.id, { width: Number(e.target.value) as Ind["width"] })}>
+                {[1, 2, 3, 4].map((n) => <option key={n}>{n}</option>)}</select><span /></div>
+            <div className="row"><span>Garis</span>
+              <select value={edit.style} onChange={(e) => patch(edit.id, { style: Number(e.target.value) as Ind["style"] })}>
+                <option value={0}>Solid</option><option value={1}>Titik</option><option value={2}>Putus</option></select><span /></div>
+            {edit.kind === "suite" && (
+              <div className="row"><span>Filter volume ×MA20 (0=mati)</span>
+                <input type="number" min={0} step={0.1} value={edit.volMult}
+                  onChange={(e) => patch(edit.id, { volMult: Math.max(0, Number(e.target.value)) })} /><span /></div>
+            )}
+            <button className="on done" onClick={() => setEditId("")}>Selesai</button>
           </div>
         )}
       </div>

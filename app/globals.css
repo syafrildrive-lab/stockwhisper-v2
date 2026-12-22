@@ -12,6 +12,11 @@ select{width:64px}
 .legend>div{display:flex;align-items:center;gap:2px;text-shadow:0 0 3px #141b29}
 .legend button{pointer-events:auto;background:none;padding:2px 5px}
 .off{opacity:.45}
-.sheet{position:absolute;bottom:0;left:0;right:0;z-index:9;background:#1a2234;padding:10px;display:flex;flex-wrap:wrap;gap:8px;max-height:45%;overflow:auto}
-.sheet label{display:flex;align-items:center;gap:4px}
-.sheet input{width:58px}
+.sheet{position:absolute;bottom:0;left:0;right:0;z-index:9;background:#1a2234;padding:10px 14px;display:grid;gap:8px;max-height:55%;overflow:auto;border-top:1px solid #263047}
+.sheet-head{display:flex;align-items:center;justify-content:space-between}
+.sheet-head button{background:none;padding:2px}
+.row{display:grid;grid-template-columns:1fr 72px 44px;align-items:center;gap:10px}
+.row input,.row select{width:100%}
+.row input[type=color]{padding:2px;height:32px}
+.done{justify-self:end;padding:7px 18px}
+.legend button{color:#d5dbe8;display:inline-flex}

@@ -3,7 +3,7 @@ export type Kind = "suite" | "ema" | "vol" | "rsi" | "macd";
 export type Ind = { id: string; kind: Kind; visible: boolean; periods: number[]; colors: string[]; width: 1 | 2 | 3 | 4; style: 0 | 1 | 2; volMult: number };
 
 const PRESET: Record<Kind, [number[], string[]]> = {
-  suite: [[8, 20, 50, 200], ["#4cc9f0", "#f5b301", "#b388ff", "#ff6b6b"]],
+  suite: [[8, 20, 50, 200], ["#ffffff", "#22ab94", "#f5b301", "#f23645"]],
   ema: [[9], ["#ffffff"]],
   vol: [[20], ["#f5b301"]],
   rsi: [[14], ["#b388ff"]],
