@@ -40,7 +40,7 @@ export default function Page() {
   const [tf, setTf] = useState("1D");
   const [candles, setCandles] = useState<Candle[]>([]);
   const [status, setStatus] = useState("");
-  const [inds, setInds] = useStored<Ind[]>("sw-inds", DEFAULT);
+  const [inds, setInds] = useStored<Ind[]>("sw-inds-v2", DEFAULT);
   const [draws, setDraws] = useStored<Record<string, Draw[]>>("sw-draws", {});
   const [mode, setMode] = useState<"" | "h" | "t">("");
   const [first, setFirst] = useState<Pt | null>(null);
@@ -53,7 +53,7 @@ export default function Page() {
   const toggle = (m: "h" | "t") => { setMode(mode === m ? "" : m); setFirst(null); };
   useEffect(() => { setMode(""); setFirst(null); }, [symbol, tf]);
   useEffect(() => {
-    setInds((l) => { const seen = new Set<string>(); const fixed = l.map((x) => x.kind === "suite" && x.colors.join() === "#4cc9f0,#f5b301,#b388ff,#ff6b6b" ? { ...x, colors: ["#ffffff", "#22ab94", "#f5b301", "#f23645"] } : x); const out = fixed.filter((x) => x.kind === "ema" || (seen.has(x.kind) ? false : (seen.add(x.kind), true))); return JSON.stringify(out) === JSON.stringify(l) ? l : out; });
+    setInds((l) => { const seen = new Set<string>(); const out = l.filter((x) => x.kind === "ema" || (seen.has(x.kind) ? false : (seen.add(x.kind), true))); return out.length === l.length ? l : out; });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   click.current = (p) => {
@@ -201,7 +201,7 @@ export default function Page() {
           <div className="sheet">
             <div className="sheet-head"><b>{NAMES[edit.kind]}</b><button onClick={() => setEditId("")} aria-label="Tutup"><Ico d={X} /></button></div>
             {edit.periods.map((p, i) => {
-              const label = edit.kind === "macd" ? ["Fast", "Slow", "Signal"][i] : edit.kind === "suite" ? `EMA ${i + 1}` : edit.kind === "vol" ? "MA Volume" : "Periode";
+              const label = edit.kind === "macd" ? ["Fast", "Slow", "Signal"][i] : edit.kind === "suite" ? `EMA ${p}` : edit.kind === "vol" ? "MA Volume" : "Periode";
               const ci = edit.kind === "macd" ? (i === 2 ? 1 : i === 0 ? 0 : -1) : i;
               return (
                 <div className="row" key={edit.id + i}>
